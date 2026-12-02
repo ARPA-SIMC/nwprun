@@ -72,6 +72,7 @@ get_one() {
     $SIMC_TOOLS grib_copy $OUTFILERAD "$OUTDIR/${OUTFILERAD%.grib}_[endStep:l].grib"
 
     rclone copy --include "${OUTFILE%.grib}_*.grib" $OUTDIR $REMOTEPATH
+    rclone copy --include "${OUTFILERAD%.grib}_*.grib" $OUTDIR $REMOTEPATH
     safe_rm_rf $OUTDIR
     rm -f med.grib cum.grib tmp1.grib $OUTFILE $OUTFILERAD
 
