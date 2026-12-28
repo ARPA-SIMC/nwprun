@@ -35,6 +35,26 @@ create_static() {
     log "end create_static"
 }
 
+# signal_method is local to the sender. Keep the original start.sh for
+# local processing and send a filtered copy with the same relative path.
+sync_start() (
+    local subdir=$1 dest=$2 tmpdir
+    shift 2
+    tmpdir=$(mktemp -d) || exit 1
+    local src="./$subdir/start.sh" staged="$tmpdir/$subdir"
+    trap 'rm -f "$staged/start.sh"; rmdir "$staged" "$tmpdir"' EXIT
+
+    # With -R the /./ marks where the path on the receiver starts.
+    mkdir "$staged" &&
+        sed -E '/^[[:blank:]]*(export[[:blank:]]+)?signal_method=/d' "$src" > "$staged/start.sh" &&
+        chmod --reference="$src" "$staged/start.sh" &&
+        touch -r "$src" "$staged/start.sh" &&
+        chmod --reference="./$subdir" "$staged" &&
+        chmod u+rwx "$staged" &&
+        touch -r "./$subdir" "$staged" &&
+        rsync -tR --chmod=ug=rwX "$@" "$tmpdir/./$subdir/start.sh" "$dest"
+)
+
 final_cleanup() {
     trap - EXIT
     exit
