@@ -108,9 +108,9 @@ import_one() {
 	    case $upfile in
 		start.sh)
 		    if [ ! -f "$updir/started.sh" ]; then
-			# -R to create remote dir
-			(safe_source $syncconf; cd $syncdir; rsync -ptR --chmod=ug=rwX ./$syncsubdir/$upfile $sync_dest)
-			touch $updir/started.sh
+			(safe_source "$syncconf" && cd "$syncdir" &&
+			    sync_start "$syncsubdir" "$sync_dest" -p) || return 1
+			touch "$updir/started.sh"
 		    fi
 		    return 1 # 1 = nothing done
 		    ;;
